@@ -30,3 +30,33 @@ flowchart LR
     Worker -.->|Failure: Exp. Backoff Retry| Broker
     Worker -->|5. Update Delivery Status| DB
     Dashboard[React Admin Dashboard] -->|Poll Metrics & Logs| API
+```
+
+---
+
+## Quick Start (One Command)
+
+Make sure **Docker Desktop** (or Docker Engine + Compose) is running, then run from the repository root:
+
+```bash
+docker-compose up --build
+```
+
+> **Note:** No manual `.env` file is required — `docker-compose.yml` includes sensible defaults out of the box. To customize ports or credentials, copy `.env.example` to `.env` and adjust values.
+
+Once all 5 containers (`postgres`, `redis`, `backend`, `celery_worker`, `frontend`) are healthy:
+
+- **Admin Dashboard UI:** [http://localhost:3000](http://localhost:3000)
+- **FastAPI Interactive Docs (Swagger):** [http://localhost:8000/docs](http://localhost:8000/docs)
+- **Health Check:** [http://localhost:8000/health](http://localhost:8000/health)
+
+On first startup, DispatchIQ automatically runs Alembic migrations and seeds **4 templates** (`otp_verification`, `payment_receipt`, `security_alert`, `promo_blast`) and **30 historical notifications** across mixed statuses.
+
+---
+
+## Live Showcase Guide (`/simulator`)
+
+1. **Idempotency Guard:** Open **Live Demo Simulator** → click **Send Notification**, then immediately click **Send Duplicate Request** with the same `idempotency_key`. PostgreSQL blocks the duplicate and FastAPI returns `200 OK` with `"duplicate_prevented": true`.
+2. **Non-Blocking Bulk Ingestion:** Click **Burst 50 Notifications** to observe `202 Accepted` in milliseconds while Celery workers drain the Redis queue asynchronously.
+3. **Fault Tolerance & Exponential Backoff:** Flip **SMS Gateway** to **Simulated Outage**, send an OTP SMS, and watch it transition `QUEUED → PROCESSING → RETRYING` (`2s → 4s → 8s` backoff). Flip **SMS Gateway** back to **Healthy** to watch the next retry recover and mark the notification `DELIVERED`.
+4. **Dead-Letter Inspector (`/queue`):** Inspect full JSONB payloads, error traces, and manually re-drive `FAILED` notifications with **Retry Now**.
