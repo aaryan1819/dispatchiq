@@ -48,6 +48,7 @@ Once all 5 containers (`postgres`, `redis`, `backend`, `celery_worker`, `fronten
 
 - **Admin Dashboard UI:** [http://localhost:3000](http://localhost:3000)
 - **FastAPI Interactive Docs (Swagger):** [http://localhost:8000/docs](http://localhost:8000/docs)
+- **Mailpit Email Inbox (Live Received Emails):** [http://localhost:8025](http://localhost:8025)
 - **Health Check:** [http://localhost:8000/health](http://localhost:8000/health)
 
 On first startup, DispatchIQ automatically runs Alembic migrations and seeds **4 templates** (`otp_verification`, `payment_receipt`, `security_alert`, `promo_blast`) and **30 historical notifications** across mixed statuses.

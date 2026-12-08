@@ -29,6 +29,11 @@ class Settings(BaseSettings):
     # Seed behavior
     auto_seed: bool = True
 
+    # SMTP (Mailpit / external SMTP relay)
+    smtp_host: str = ""
+    smtp_port: int = 1025
+    smtp_from: str = "noreply@dispatchiq.local"
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

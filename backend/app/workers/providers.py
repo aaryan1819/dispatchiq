@@ -1,11 +1,15 @@
 import logging
 import random
+import smtplib
 import time
 import uuid
+from email.message import EmailMessage
 
+from app.config import get_settings
 from app.models import NotificationChannel, ProviderConfig
 
 logger = logging.getLogger("dispatchiq.providers")
+settings = get_settings()
 
 
 class ProviderDeliveryError(Exception):
@@ -43,11 +47,24 @@ def send_email(
 ) -> str:
     _apply_chaos_and_latency(NotificationChannel.EMAIL, config)
     msg_id = f"smtp-{uuid.uuid4().hex[:12]}"
+    resolved_subject = subject or "DispatchIQ Notification"
+
+    if settings.smtp_host:
+        email_msg = EmailMessage()
+        email_msg["From"] = f"DispatchIQ <{settings.smtp_from}>"
+        email_msg["To"] = recipient
+        email_msg["Subject"] = resolved_subject
+        email_msg["Message-ID"] = f"<{msg_id}@dispatchiq.local>"
+        email_msg.set_content(rendered_content)
+        with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=5) as server:
+            server.send_message(email_msg)
+
     logger.info(
-        "[EMAIL ADAPTER] Delivered id=%s to=%s subject=%r body=%r",
+        "[EMAIL ADAPTER] Delivered id=%s to=%s subject=%r via=%s body=%r",
         msg_id,
         recipient,
-        subject or "(no subject)",
+        resolved_subject,
+        f"{settings.smtp_host}:{settings.smtp_port}" if settings.smtp_host else "mock",
         rendered_content[:140],
     )
     return msg_id
