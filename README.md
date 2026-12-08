@@ -61,3 +61,15 @@ On first startup, DispatchIQ automatically runs Alembic migrations and seeds **4
 2. **Non-Blocking Bulk Ingestion:** Click **Burst 50 Notifications** to observe `202 Accepted` in milliseconds while Celery workers drain the Redis queue asynchronously.
 3. **Fault Tolerance & Exponential Backoff:** Flip **SMS Gateway** to **Simulated Outage**, send an OTP SMS, and watch it transition `QUEUED → PROCESSING → RETRYING` (`2s → 4s → 8s` backoff). Flip **SMS Gateway** back to **Healthy** to watch the next retry recover and mark the notification `DELIVERED`.
 4. **Dead-Letter Inspector (`/queue`):** Inspect full JSONB payloads, error traces, and manually re-drive `FAILED` notifications with **Retry Now**.
+
+---
+
+## Optional: Real Email (Gmail) & Mobile Alerts (`ntfy.sh` + Telegram)
+
+Out of the box, DispatchIQ delivers emails to the local **Mailpit** inbox (`http://localhost:8025`). To send notifications to **real devices**, copy `.env.example` to `.env` and fill in any of the following:
+
+- **Gmail SMTP:** Set `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_USE_TLS=true`, `SMTP_USER`, `SMTP_PASSWORD` (Google App Password), and `SMTP_FROM`.
+- **ntfy.sh Mobile Push:** Install the **ntfy** app on Android/iOS, subscribe to a unique topic (e.g. `dispatchiq-demo-123`), and set `NTFY_DEFAULT_TOPIC=dispatchiq-demo-123` (or send a `PUSH` notification to `ntfy:dispatchiq-demo-123`).
+- **Telegram Bot Mobile Alerts:** Create a bot via `@BotFather`, get your chat ID (via `@userinfobot` or `getUpdates`), and set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`.
+
+Then restart `celery_worker` with `docker-compose up -d celery_worker`. *(Synthetic load-test recipients from **Burst 50** such as `@example.com`, `fcm-device-*`, and `+91980001*` are automatically skipped on external relays so bursts never bounce or spam your phone.)*

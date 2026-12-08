@@ -29,10 +29,24 @@ class Settings(BaseSettings):
     # Seed behavior
     auto_seed: bool = True
 
-    # SMTP (Mailpit / external SMTP relay)
+    # SMTP (Mailpit / Gmail / external SMTP relay)
     smtp_host: str = ""
     smtp_port: int = 1025
+    smtp_use_tls: bool = False
+    smtp_use_ssl: bool = False
+    smtp_user: str = ""
+    smtp_password: str = ""
     smtp_from: str = "noreply@dispatchiq.local"
+
+    # Mobile Push via ntfy.sh
+    ntfy_base_url: str = "https://ntfy.sh"
+    ntfy_default_topic: str = ""
+
+    # Mobile Alerts via Telegram Bot API
+    telegram_bot_token: str = ""
+    telegram_chat_id: str = ""
+    telegram_mirror_sms: bool = True
+    telegram_mirror_push: bool = True
 
     model_config = SettingsConfigDict(
         env_file=".env",
